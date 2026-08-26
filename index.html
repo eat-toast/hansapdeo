@@ -149,6 +149,17 @@
     #stake { font-size: 13px; }
     #stake b { font-size: 17px; }
     .btn { padding: 13px 10px; font-size: 15px; }
+
+    /* 판 진행 중: 정보 다이어트 + 조작부 하단 고정 (엄지 존) */
+    body.in-run { padding-top: 4px; }
+    body.in-run h1, body.in-run .sub, body.in-run #miner-img, body.in-run #asset-panel { display: none; }
+    body.in-run #app { padding-bottom: 316px; } /* 하단 고정 바 높이만큼 확보 */
+    body.in-run #ctrl-panel {
+      position: fixed; left: 0; right: 0; bottom: 0; margin: 0; z-index: 5;
+      border-radius: 14px 14px 0 0; border-bottom: none; border-color: #4a3f2a;
+      background: #221d14; box-shadow: 0 -8px 24px rgba(0, 0, 0, .55);
+      padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    }
   }
 
   /* 깊이 트랙 */
@@ -187,7 +198,7 @@
   <img id="miner-img" alt="">
 
   <!-- Section: 자산 -->
-  <div class="panel">
+  <div class="panel" id="asset-panel">
     <div id="top-row">
       <div class="stat"><div class="label">🏦 금고 (확정)</div><div class="value" id="vault-v">0 G</div></div>
       <div class="stat"><div class="label">💰 이번 판 수확 (미확정)</div><div class="value" id="haul-v">0 G</div></div>
@@ -226,9 +237,11 @@
       <div id="stake"></div>
       <div id="effects"></div>
     </div>
-    <div class="panel">
+    <div class="panel" id="map-panel">
       <div style="font-size:12px; color:#9a9078; margin-bottom:4px;">갱도 지도 — 앞으로의 지층과 💀 매몰 배낭 위치</div>
       <div id="depth-track"></div>
+    </div>
+    <div class="panel" id="ctrl-panel">
       <div style="font-size:12px; color:#9a9078; margin-bottom:8px;">어느 길로 팔까? (붕괴 확률 · 보물 배수 공개)</div>
       <div id="doors"></div>
       <button class="btn hidden" id="btn-dyna">🧨 다이너마이트 — 3층 스킵 (보물 없음, 확률 굴림 없음)</button>
@@ -580,6 +593,7 @@ function enterMine(key) {
   genDoors();
   document.getElementById('lobby').classList.add('hidden');
   document.getElementById('run').classList.remove('hidden');
+  document.body.classList.add('in-run');
   log(`<span class="sys">■ ${MINES[key].name} 입장 — 입장료 ${m.fee} G, ⛽ 연료 ${S.fuel} (${S.runs}번째 판)</span>`);
   render();
   tutBeat('entry', '⛏ 파거나, 나가거나',
@@ -607,6 +621,7 @@ function enterDaily() {
   genDoors();
   document.getElementById('lobby').classList.add('hidden');
   document.getElementById('run').classList.remove('hidden');
+  document.body.classList.add('in-run');
   log(`<span class="sys">■ 📅 오늘의 갱도 입장 (${MINES[prof].name} 성향) — 무료 · 장비/마을 효과 미적용 · ⛽ 연료 ${S.fuel}</span>`);
   render();
   tutBeat('entry', '⛏ 파거나, 나가거나',
@@ -828,6 +843,7 @@ function endRun(escaped, gained, fatalP) {
   S.mine = null; S.daily = false;
   document.getElementById('run').classList.add('hidden');
   document.getElementById('lobby').classList.remove('hidden');
+  document.body.classList.remove('in-run');
 
   // 확률 영수증
   if (S.runHist.length > 0 || depth > 0) {
@@ -1054,6 +1070,7 @@ function render() {
     const sp = survivalProb() * 100;
     document.getElementById('stake').innerHTML =
       `걸려 있는 수확 <b>${S.haul} G</b> · ${S.depth}층 · ⛽ ${S.fuel}` +
+      (!S.daily && S.equip.support > 0 ? ` · 🪵×${S.equip.support}` : '') +
       ` · <span style="color:#d4a5ff">이 여정의 생존 확률 ${sp < 1 ? sp.toFixed(2) : sp.toFixed(1)}%</span>`;
     const fx = [];
     if (S.vein > 0) fx.push(`<span class="fx-vein">✨ 광맥 (남은 ${S.vein}층, 보물 ×2)</span>`);
